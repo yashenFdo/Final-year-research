@@ -5,15 +5,20 @@ Department of ICT, Faculty of Technological Studies, University of Vavuniya, Sri
 
 An AI-based **dynamic residential risk-mapping framework** for the Central Province of Sri Lanka (Kandy, Matale and Nuwara Eliya districts). The framework combines flood and landslide susceptibility, updates risk levels with rainfall conditions, and overlays the results with residential building data to classify residential areas into **high, medium and low compound-risk** categories.
 
-## Team
+## Research Team
 
-| Role | Name | Registration No. |
-|---|---|---|
-| Investigator | Yashen Fernando | 2021/ICTS/153 |
-| Investigator | N. Sanjeevan | 2021/ICTS/101 |
-| Investigator | Hirusha Shenali | 2021/ICTS/106 |
-| Supervisor | Dr. N. Lojenaa | — |
-| Co-Supervisor | Ms. T. Amrithaa | — |
+| Name | Registration No. |
+|---|---|
+| Yashen Fernando | 2021/ICTS/153 |
+| N. Sanjeevan | 2021/ICTS/101 |
+| Hirusha Shenali | 2021/ICTS/106 |
+
+## Supervisors
+
+| Role | Name | Designation | Qualifications |
+|---|---|---|---|
+| Supervisor | Dr. N. Lojenaa | Lecturer | B.Sc. (Hons) (Jaffna), M.Sc. (Peradeniya), Ph.D |
+| Co-Supervisor | Ms. T. Amrithaa | Lecturer (Probationary) | B.Sc. (Hons) in ICT (UoJ) |
 
 ## Documentation
 
@@ -49,4 +54,23 @@ flowchart TD
 
 ## Tools
 
-Google Earth Engine, QGIS, Python machine learning (Random Forest, Gradient Boosting, XGBoost).
+### Geospatial and data processing
+
+| Tool | Purpose |
+|---|---|
+| Google Earth Engine | Access and process satellite imagery, rainfall and terrain data |
+| QGIS | GIS analysis, map preparation and visual checks |
+| Python (geospatial libraries) | Raster and vector processing, terrain derivatives |
+
+### Machine learning
+
+| Tool | Purpose |
+|---|---|
+| Python (scikit-learn, XGBoost) | Susceptibility models: Random Forest, Gradient Boosting, XGBoost |
+
+### Writing and review
+
+| Tool | Purpose |
+|---|---|
+| Claude (Opus 5.5) | Content review and grammar checking |
+| Grammarly | Grammar and spelling checking |
