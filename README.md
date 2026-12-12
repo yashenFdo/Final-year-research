@@ -17,8 +17,9 @@ An AI-based **dynamic residential risk-mapping framework** for the Central Provi
 
 | Role | Name | Designation | Qualifications |
 |---|---|---|---|
-| Supervisor | Dr. N. Lojenaa | Lecturer | B.Sc. (Hons) (Jaffna), M.Sc. (Peradeniya), Ph.D |
+| Supervisor | Dr. N. Lojenaa | Senior Lecturer and Researcher | B.Sc. (Hons) (Jaffna), M.Sc. (Peradeniya), Ph.D |
 | Co-Supervisor | Ms. T. Amrithaa | Lecturer (Probationary) | B.Sc. (Hons) in ICT (UoJ) |
+| Co-Supervisory Support | Ms. U. Darshani | Demonstrator | BICT (Hons) (UoJ) |
 
 ## Documentation
 
