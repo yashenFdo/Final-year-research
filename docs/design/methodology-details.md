@@ -1,23 +1,23 @@
-# 8. Methodology Details (Technical Design)
+# Methodology Details (Technical Design)
 
-> **Status:** Working draft for team discussion. This document makes the methodology in [Section 4](04-methodology.md) concrete enough to implement. Items marked **[Decision]** need team or supervisor agreement before work starts. Dataset IDs refer to the Google Earth Engine (GEE) catalogue and should be checked when first used.
+> **Status:** Working draft for team discussion. This document makes the methodology in [Section 4](../proposal/04-methodology.md) concrete enough to implement. Items marked **[Decision]** need team or supervisor agreement before work starts. Dataset IDs refer to the Google Earth Engine (GEE) catalogue and should be checked when first used. Citation numbers such as [11] refer to the [proposal references](../proposal/07-references.md).
 
 ---
 
-## 8.1 Research Questions
+## 1. Research Questions
 
 The framework is evaluated against these questions, so the thesis reports results and not only maps.
 
 | ID | Question | How it is answered |
 |---|---|---|
-| **RQ1** | Which ML algorithm (RF, GB, XGBoost) gives the most reliable flood and landslide susceptibility for the Central Province under **spatial** cross-validation? | §8.5, §8.8 |
-| **RQ2** | Does a drainage-connectivity compound index identify Cyclone Ditwah impact locations better than simple averaging or maximum of the two susceptibility maps? | §8.6, §8.8.3 |
-| **RQ3** | Does adding a rainfall-responsive update improve the identification of affected areas during an extreme event compared with the static compound map? | §8.7, §8.8.3 |
-| **RQ4** | How many residential buildings, and which Grama Niladhari (GN) divisions, fall into high compound-hazard exposure under normal and extreme rainfall? | §8.9 |
+| **RQ1** | Which ML algorithm (RF, GB, XGBoost) gives the most reliable flood and landslide susceptibility for the Central Province under **spatial** cross-validation? | §5, §8 |
+| **RQ2** | Does a drainage-connectivity compound index identify Cyclone Ditwah impact locations better than simple averaging or maximum of the two susceptibility maps? | §6, §8.3 |
+| **RQ3** | Does adding a rainfall-responsive update improve the identification of affected areas during an extreme event compared with the static compound map? | §7, §8.3 |
+| **RQ4** | How many residential buildings, and which Grama Niladhari (GN) divisions, fall into high compound-hazard exposure under normal and extreme rainfall? | §9 |
 
 ---
 
-## 8.2 Study Area and Spatial Setup
+## 2. Study Area and Spatial Setup
 
 | Item | Choice |
 |---|---|
@@ -29,9 +29,9 @@ The framework is evaluated against these questions, so the thesis reports result
 
 ---
 
-## 8.3 Data Sources
+## 3. Data Sources
 
-### 8.3.1 Conditioning factors
+### 3.1 Conditioning factors
 
 | Factor | Source | GEE ID / origin | Used in |
 |---|---|---|---|
@@ -48,7 +48,7 @@ The framework is evaluated against these questions, so the thesis reports result
 | Soil properties (clay, sand, depth) | SoilGrids 250 m | `projects/soilgrids-isric/...` | Landslide, Flood |
 | Long-term mean annual rainfall | CHIRPS climatology 2001–2024 | `UCSB-CHG/CHIRPS/DAILY` | Flood, Landslide (static only) |
 
-### 8.3.2 Rainfall (dynamic component)
+### 3.2 Rainfall (dynamic component)
 
 | Product | Resolution | GEE ID | Role |
 |---|---|---|---|
@@ -56,7 +56,7 @@ The framework is evaluated against these questions, so the thesis reports result
 | GPM IMERG V07 | ~11 km, 30-min, near-real-time | `NASA/GPM_L3/IMERG_V07` | Antecedent and current rainfall for the dynamic update |
 | Local gauges (if obtainable) | Point | Department of Meteorology / NBRO | Bias-checking satellite rainfall |
 
-### 8.3.3 Exposure
+### 3.3 Exposure
 
 | Data | Source | Notes |
 |---|---|---|
@@ -64,21 +64,21 @@ The framework is evaluated against these questions, so the thesis reports result
 | Population | WorldPop 100 m | Optional: people exposed, not only buildings |
 | Admin units | GN / DS division boundaries | For aggregation and reporting |
 
-### 8.3.4 Hazard inventories (training and validation)
+### 3.4 Hazard inventories (training and validation)
 
 | Inventory | Source | Notes |
 |---|---|---|
 | Landslides | **NBRO landslide inventory** (request early; highest priority) | Need point/polygon **with dates** |
 | Landslides (supplement) | Sentinel-2 change detection (NDVI drop + bare-soil + slope mask), visual check in Google Earth | Cloud cover in monsoon limits this; use post-event clear scenes |
-| Floods | **Sentinel-1 SAR** change detection (`COPERNICUS/S1_GRD`), DMC flood records, news/UN reports | See §8.4.2 for limitations |
-| Event test set | **Cyclone Ditwah (late Nov 2025)** flood and landslide locations | Held out from training (see §8.8.3) |
+| Floods | **Sentinel-1 SAR** change detection (`COPERNICUS/S1_GRD`), DMC flood records, news/UN reports | See §4.2 for limitations |
+| Event test set | **Cyclone Ditwah (late Nov 2025)** flood and landslide locations | Held out from training (see §8.3) |
 | Reference maps | NBRO Landslide Hazard Zonation maps (1:10,000) | Agreement check, not ground truth |
 
 ---
 
-## 8.4 Pre-processing and Inventory Building
+## 4. Pre-processing and Inventory Building
 
-### 8.4.1 Raster stack
+### 4.1 Raster stack
 
 1. Export all factors from GEE at 30 m in EPSG:5235, clipped to the province with a 2 km buffer (to avoid edge effects in flow routing).
 2. Hydrologically condition the DEM (fill/breach depressions) with WhiteboxTools or pysheds.
@@ -86,18 +86,18 @@ The framework is evaluated against these questions, so the thesis reports result
 4. Check multicollinearity: drop or merge factors with |Pearson r| > 0.7 or VIF > 10.
 5. Store the final stack as one multi-band GeoTIFF per district plus a `factors.yaml` describing each band.
 
-### 8.4.2 Sentinel-1 flood mapping
+### 4.2 Sentinel-1 flood mapping
 
 - **Method:** pre-event vs post-event VV (and VH) backscatter, ratio/difference image, **Otsu** threshold (or fixed −3 dB change), following the approach in [23].
 - **Masks:** permanent water (JRC Global Surface Water, `JRC/GSW1_4/GlobalSurfaceWater`), slope > 5°, **HAND > 15 m**, and SAR layover/shadow areas.
 - **Known limitation (state openly in thesis):** Central Province floods are often short-lived and confined to narrow valleys; Sentinel-1's 6–12-day revisit and steep-terrain geometry will miss many of them. Valley-floor floods (e.g., Mahaweli lowlands, Ditwah) are the realistic target.
 
-### 8.4.3 Sentinel-2 landslide mapping (supplement)
+### 4.3 Sentinel-2 landslide mapping (supplement)
 
 - Pre/post-event cloud-masked composites; flag pixels with NDVI drop > 0.3 **and** slope > 15° **and** new bare soil.
 - Remove false positives (agriculture, construction) by visual inspection in Google Earth / Sentinel-2 true colour.
 
-### 8.4.4 Training samples
+### 4.4 Training samples
 
 | Item | Landslide model | Flood model |
 |---|---|---|
@@ -108,7 +108,7 @@ The framework is evaluated against these questions, so the thesis reports result
 
 ---
 
-## 8.5 Single-Hazard Susceptibility Models
+## 5. Single-Hazard Susceptibility Models
 
 - **Algorithms:** Random Forest, Gradient Boosting, XGBoost. Logistic Regression as a simple baseline.
 - **Tuning:** randomised search inside the training folds only.
@@ -116,17 +116,17 @@ The framework is evaluated against these questions, so the thesis reports result
 - **Output:** probability maps `S_L` (landslide) and `S_F` (flood) in [0, 1].
 - **Explainability:** SHAP values per model. Report global factor importance and dependence plots (e.g., how slope and HAND drive predictions). This also checks that the model learned physically sensible relationships.
 - **Classification for maps:** five classes (very low … very high) by natural breaks, plus the success-rate curve.
-- **Note on rainfall:** only **long-term mean annual rainfall** enters these static models. Event rainfall is used only in §8.7, so it is not counted twice.
+- **Note on rainfall:** only **long-term mean annual rainfall** enters these static models. Event rainfall is used only in §7, so it is not counted twice.
 
 ---
 
-## 8.6 Compound-Hazard Integration
+## 6. Compound-Hazard Integration
 
 The aim is to rank higher the places where landslide material and runoff from steep slopes can reach flood-prone valleys.
 
-### 8.6.1 Upstream landslide load
+### 6.1 Upstream landslide load
 
-Using the D8 flow direction from §8.4.1:
+Using the D8 flow direction from §4.1:
 
 ```
 U(x) = weighted_flow_accumulation(weights = S_L) / flow_accumulation
@@ -134,7 +134,7 @@ U(x) = weighted_flow_accumulation(weights = S_L) / flow_accumulation
 
 `U(x)` is the mean landslide susceptibility of the area that drains into cell `x`. It is high for valley cells fed by unstable slopes. Restrict the upstream search to a maximum flow distance (e.g., 2 km, tested 1–5 km) so that distant headwaters don't dominate. Implement with `pysheds` (`accumulation(..., weights=...)`) or WhiteboxTools.
 
-### 8.6.2 Compound Hazard Index (CHI)
+### 6.2 Compound Hazard Index (CHI)
 
 ```
 S_F*(x) = min(1, S_F(x) · (1 + α · U(x)))        # flood susceptibility boosted by upstream landslide load
@@ -144,7 +144,7 @@ CHI(x)  = 1 − (1 − S_L(x)) · (1 − S_F*(x))       # probabilistic union of
 - `α` is the connectivity weight. Test α ∈ {0, 0.25, 0.5, 1.0}. **α = 0 is the "no connectivity" ablation.**
 - In addition, produce a **3 × 3 hazard-interaction matrix** (Low/Med/High landslide × Low/Med/High flood) so that cells high in *both* hazards are visible as a separate class.
 
-### 8.6.3 Baselines (needed to answer RQ2)
+### 6.3 Baselines (needed to answer RQ2)
 
 | Method | Formula |
 |---|---|
@@ -153,11 +153,11 @@ CHI(x)  = 1 − (1 − S_L(x)) · (1 − S_F*(x))       # probabilistic union of
 | Union, no connectivity | CHI with α = 0 |
 | **Proposed** | CHI with best α |
 
-All four are evaluated on the same Ditwah hold-out set (§8.8.3).
+All four are evaluated on the same Ditwah hold-out set (§8.3).
 
 ---
 
-## 8.7 Dynamic Rainfall Update
+## 7. Dynamic Rainfall Update
 
 **[Decision] Design A (recommended for the 6-month scope): threshold-based update, LHASA-style [11], [14].**
 
@@ -185,17 +185,17 @@ All four are evaluated on the same Ditwah hold-out set (§8.8.3).
 
 ---
 
-## 8.8 Validation
+## 8. Validation
 
-### 8.8.1 Model-level metrics (static models)
+### 8.1 Model-level metrics (static models)
 
 AUC-ROC, precision, recall, F1, Cohen's kappa, all under spatial block CV. Also the success-rate and prediction-rate curves.
 
-### 8.8.2 Agreement with NBRO
+### 8.2 Agreement with NBRO
 
 Cross-tabulate the landslide susceptibility classes against NBRO Landslide Hazard Zonation classes where available. Report the percentage agreement and where they differ most. This is a consistency check, not ground truth.
 
-### 8.8.3 Event hold-out test: Cyclone Ditwah (answers RQ2, RQ3)
+### 8.3 Event hold-out test: Cyclone Ditwah (answers RQ2, RQ3)
 
 - **No Ditwah events are used in training.** Models are trained on pre-2025 events only (temporal hold-out).
 - For each map (mean, max, CHI α = 0, CHI best α, static vs dynamic):
@@ -204,13 +204,13 @@ Cross-tabulate the landslide susceptibility classes against NBRO Landslide Hazar
   - **Relative density** = (% of events) / (% of area). Higher is better.
 - RQ2 is answered if CHI beats the baselines; RQ3 is answered if the dynamic map for the Ditwah dates beats the static map.
 
-### 8.8.4 Uncertainty
+### 8.4 Uncertainty
 
 Run 20 bootstrap model fits and map the standard deviation of predicted probability. Flag GN divisions where the hazard class is uncertain.
 
 ---
 
-## 8.9 Residential Exposure
+## 9. Residential Exposure
 
 1. **Building layer:** merge Google Open Buildings (confidence ≥ 0.75) with OSM buildings; remove duplicates where footprints overlap > 50%.
 2. **Residential filter:** keep OSM-tagged residential buildings and untagged buildings outside OSM/WorldCover commercial, industrial and institutional areas. State this as an assumption.
@@ -222,7 +222,7 @@ Run 20 bootstrap model fits and map the standard deviation of predicted probabil
 
 ---
 
-## 8.10 Tools and Repository Layout
+## 10. Tools and Repository Layout
 
 | Purpose | Tools |
 |---|---|
@@ -236,7 +236,10 @@ Proposed repo structure:
 
 ```
 Final-year-research/
-├── docs/                  # proposal and design documents
+├── docs/
+│   ├── proposal/          # original proposal, sections 01–07
+│   ├── design/            # technical design documents
+│   └── reviews/           # dated review notes
 ├── data/                  # (git-ignored) raw and processed data
 │   ├── raw/
 │   ├── interim/
@@ -257,7 +260,7 @@ Final-year-research/
 
 ---
 
-## 8.11 Revised Timeline (Kandy pilot first)
+## 11. Revised Timeline (Kandy pilot first)
 
 | Month | Work |
 |---|---|
@@ -272,7 +275,7 @@ Final-year-research/
 
 ---
 
-## 8.12 Risks and Mitigations
+## 12. Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
@@ -281,8 +284,8 @@ Final-year-research/
 | Cloud cover blocks S2 landslide mapping | Medium | Use post-monsoon clear scenes; use S1 coherence loss as a supplement |
 | Satellite rainfall underestimates orographic rain | Medium | Use percentiles (relative) rather than absolute mm; bias-check against gauges if available |
 | Compute / storage limits | Low | Do heavy work in GEE; export only 30 m district stacks |
-| Scope too large | High | Kandy-first pilot (§8.11) |
+| Scope too large | High | Kandy-first pilot (§11) |
 
 ---
 
-[← References](07-references.md) · [Index](README.md) · [Review notes →](09-review-yashen.md)
+[Design index](README.md) · [Docs index](../README.md) · [Proposal review →](../reviews/2026-12-12-proposal-review-yashen.md)

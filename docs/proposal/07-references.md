@@ -48,4 +48,4 @@
 
 ---
 
-[← Work Plan](06-work-plan.md) · [Index](README.md) · [Next: Methodology Details →](08-methodology-details.md)
+[← Work Plan](06-work-plan.md) · [Index](README.md)

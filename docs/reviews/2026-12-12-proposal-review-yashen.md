@@ -2,8 +2,8 @@
 
 **Reviewer:** Yashen Fernando (2021/ICTS/153)
 **Date:** 12 December 2026
-**Reviewed:** Research Proposal, Group 19 ([Sections 1–7](README.md))
-**Purpose:** Points to discuss as a team and with our supervisors before implementation starts. The concrete technical answers to these points are in [08-methodology-details.md](08-methodology-details.md).
+**Reviewed:** Research Proposal, Group 19 ([Sections 1–7](../proposal/README.md))
+**Purpose:** Points to discuss as a team and with our supervisors before implementation starts. The concrete technical answers to these points are in [methodology-details.md](../design/methodology-details.md).
 
 ---
 
@@ -27,11 +27,11 @@ Risk = hazard × exposure × vulnerability. We have hazard and exposure only.
 
 ### 3. Compound integration (4.3) has no method
 "Areas connected through drainage pathways will be given greater importance" is an idea, not a method. We also have no baseline to show our method is better.
-**Suggestion:** use flow routing from the DEM to compute an *upstream landslide load* for every valley cell, combine it with flood susceptibility in a Compound Hazard Index, and compare against mean, maximum and no-connectivity baselines. (Details: [§8.6](08-methodology-details.md#86-compound-hazard-integration).)
+**Suggestion:** use flow routing from the DEM to compute an *upstream landslide load* for every valley cell, combine it with flood susceptibility in a Compound Hazard Index, and compare against mean, maximum and no-connectivity baselines. (Details: [§6](../design/methodology-details.md#6-compound-hazard-integration).)
 
 ### 4. Dynamic rainfall update (4.4) is undefined
 We don't say how rainfall changes the class, or which rainfall product we use. Rainfall also appears in the static models (4.2) *and* in the dynamic update (4.4), so it is counted twice.
-**Suggestion:** a threshold-based update like LHASA, using CHIRPS percentiles and GPM IMERG for current rainfall. Static models use only long-term mean rainfall. ML with dated events stays as a stretch goal. (Details: [§8.7](08-methodology-details.md#87-dynamic-rainfall-update).)
+**Suggestion:** a threshold-based update like LHASA, using CHIRPS percentiles and GPM IMERG for current rainfall. Static models use only long-term mean rainfall. ML with dated events stays as a stretch goal. (Details: [§7](../design/methodology-details.md#7-dynamic-rainfall-update).)
 
 ### 5. The hazard inventory is our biggest risk
 - Sentinel-2 is mostly blocked by cloud during the monsoon, and many landslides are only a few pixels across.
@@ -44,7 +44,7 @@ We don't say how rainfall changes the class, or which rainfall product we use. R
 - We haven't said how negative (no-event) samples are chosen.
 - There is no plan to validate the *dynamic* part.
 
-**Suggestion:** train on events before 2025 and use **Cyclone Ditwah as a held-out test event**. Compare static vs dynamic and compound vs baselines on it. (Details: [§8.8](08-methodology-details.md#88-validation).)
+**Suggestion:** train on events before 2025 and use **Cyclone Ditwah as a held-out test event**. Compare static vs dynamic and compound vs baselines on it. (Details: [§8](../design/methodology-details.md#8-validation).)
 
 ### 7. Better data choices exist
 | Current | Better option | Why |
@@ -58,7 +58,7 @@ We also list curvature in 4.1 but never use it in 4.2.
 
 ### 8. No research questions
 Without testable questions the thesis only delivers maps.
-**Suggestion:** add RQ1–RQ4 (algorithm comparison, compound vs baselines, dynamic vs static, residential exposure by GN division). See [§8.1](08-methodology-details.md#81-research-questions).
+**Suggestion:** add RQ1–RQ4 (algorithm comparison, compound vs baselines, dynamic vs static, residential exposure by GN division). See [§1](../design/methodology-details.md#1-research-questions).
 
 ### 9. Scope is tight for 6 months
 Two models, compound integration, rainfall update and exposure across three districts. Data collection is the riskiest step but has only 2 months.
@@ -87,12 +87,12 @@ Two models, compound integration, rainfall update and exposure across three dist
 
 | # | Action | Owner | When |
 |---|---|---|---|
-| 1 | Discuss this review and [08-methodology-details.md](08-methodology-details.md) with the team | All | This week |
+| 1 | Discuss this review and [methodology-details.md](../design/methodology-details.md) with the team | All | This week |
 | 2 | Agree the title and "risk" vs "exposure" wording with the supervisors | All | Next supervisor meeting |
 | 3 | Request NBRO inventory and DMC flood records (via supervisor) | TBD | Week 1 |
-| 4 | Set up GEE accounts and the repo structure in [§8.10](08-methodology-details.md#810-tools-and-repository-layout) | TBD | Week 1 |
+| 4 | Set up GEE accounts and the repo structure in [§10](../design/methodology-details.md#10-tools-and-repository-layout) | TBD | Week 1 |
 | 5 | Verify each reference | Split by section | Week 2 |
 
 ---
 
-[← Methodology Details](08-methodology-details.md) · [Index](README.md)
+[← Methodology Details](../design/methodology-details.md) · [Reviews index](README.md) · [Docs index](../README.md)

@@ -15,22 +15,15 @@ An AI-based **dynamic residential risk-mapping framework** for the Central Provi
 | Supervisor | Dr. N. Lojenaa | — |
 | Co-Supervisor | Ms. T. Amrithaa | — |
 
-## Research proposal
+## Documentation
 
-The full proposal is in [`docs/`](docs/README.md):
+All documents are in [`docs/`](docs/README.md):
 
-1. [Introduction](docs/01-introduction.md)
-2. [Literature Review](docs/02-literature-review.md)
-3. [Objectives](docs/03-objectives.md)
-4. [Proposed Methodology](docs/04-methodology.md)
-5. [Expected Outcomes and Benefits](docs/05-expected-outcomes.md)
-6. [Work Plan](docs/06-work-plan.md)
-7. [References](docs/07-references.md)
-
-Design and review notes (working drafts):
-
-8. [Methodology Details](docs/08-methodology-details.md): technical design for implementation
-9. [Review: Yashen Fernando](docs/09-review-yashen.md): review of the proposal and new ideas
+| Folder | Contents |
+|---|---|
+| [`docs/proposal/`](docs/proposal/README.md) | The submitted research proposal: [Introduction](docs/proposal/01-introduction.md), [Literature Review](docs/proposal/02-literature-review.md), [Objectives](docs/proposal/03-objectives.md), [Methodology](docs/proposal/04-methodology.md), [Expected Outcomes](docs/proposal/05-expected-outcomes.md), [Work Plan](docs/proposal/06-work-plan.md), [References](docs/proposal/07-references.md) |
+| [`docs/design/`](docs/design/README.md) | Technical design for implementation: [Methodology Details](docs/design/methodology-details.md) *(working draft)* |
+| [`docs/reviews/`](docs/reviews/README.md) | Review notes: [Proposal review, Yashen Fernando, 2026-12-12](docs/reviews/2026-12-12-proposal-review-yashen.md) |
 
 ## Pipeline at a glance
 
