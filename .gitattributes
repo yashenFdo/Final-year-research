@@ -1,0 +1,25 @@
+# Normalise line endings: store LF in the repo, check out LF on every OS
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary files: never convert or diff as text
+*.tif   binary
+*.tiff  binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.zip   binary
+*.gpkg  binary
+*.shp   binary
+*.shx   binary
+*.dbf   binary
+*.pkl   binary
+*.joblib binary
+*.h5    binary
